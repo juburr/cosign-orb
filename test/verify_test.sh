@@ -33,7 +33,9 @@ EOF
 # "cosign verify". A verification carrying COSIGN_FAIL_FLAG fails with Cosign's
 # "no signatures found" error, which is how the counter-check behaves when the
 # subject has only one format. If COSIGN_LEGACY_STDOUT is set, a legacy-only
-# verification (--new-bundle-format=false) prints it instead.
+# verification (--new-bundle-format=false) prints it instead. With
+# COSIGN_ATTESTATIONS_ONLY set, any other verification fails as Cosign 3.1.6
+# and later do when every bundle is an attestation.
 cat > "${TMP}/bin/cosign" << 'EOF'
 #!/usr/bin/env bash
 if [[ "${1:-}" == "version" ]]; then
@@ -53,6 +55,10 @@ if [[ "${1:-}" == "verify" ]]; then
       exit 0
     fi
   done
+  if [[ -n "${COSIGN_ATTESTATIONS_ONLY:-}" && " $* " != *" --new-bundle-format=false "* ]]; then
+    printf 'Error: no matching signatures exist\nmain.go:74: error during command execution: no matching signatures exist\n' >&2
+    exit 1
+  fi
   printf '%s' "${COSIGN_VERIFY_STDOUT}"
   exit 0
 fi
@@ -83,7 +89,7 @@ run_case() {
     cd "${TMP}/work"
     PATH="${TMP}/bin:${PATH}" \
       COSIGN_GIT_VERSION="$version" COSIGN_VERIFY_STDOUT="$stdout" COSIGN_FAIL_FLAG="$fail_flag" \
-      COSIGN_LEGACY_STDOUT="$legacy_stdout" \
+      COSIGN_LEGACY_STDOUT="$legacy_stdout" COSIGN_ATTESTATIONS_ONLY="${ATTESTATIONS_ONLY:-}" \
       PARAM_IMAGE="registry.local:5000/app@sha256:aa" PARAM_KEYLESS=0 PARAM_BUNDLE_FORMAT="$format" \
       PARAM_PUBLIC_KEY=TEST_PUBLIC_KEY TEST_PUBLIC_KEY="$(printf 'not a real key' | base64)" \
       SCRIPT_BUNDLE_FORMAT_LIB="$(cat "$LIB")" \
@@ -117,6 +123,13 @@ run_case "v2 attestation bundle only" fail v2.6.5 auto "$ATTESTATION_BUNDLE"
 run_case "v3 auto, attestation bundle and legacy signature" pass v3.1.3 auto "$ATTESTATION_BUNDLE" "$LEGACY" "Checking legacy signatures only"
 run_case "v3 auto, attestation bundle and no legacy signature" fail v3.1.3 auto "$ATTESTATION_BUNDLE" fail
 run_case "v3 bundle_format bundle does not fall back to legacy" fail v3.1.3 bundle "$ATTESTATION_BUNDLE" "$LEGACY" "ERROR: No image signature verified."
+# Cosign 3.1.6 and later fail, rather than print the attestations, when no
+# bundle is an image signature. With auto, the legacy check still follows.
+ATTESTATIONS_ONLY=1
+run_case "v3.1.6 auto, attestation bundles only and a legacy signature" pass v3.1.6 auto "" "$LEGACY" "Checking legacy signatures only"
+run_case "v3.1.6 auto, attestation bundles only and no legacy signature" fail v3.1.6 auto "" fail
+run_case "v3.1.6 bundle_format bundle does not fall back to legacy" fail v3.1.6 bundle "" "$LEGACY" "no matching signatures exist"
+ATTESTATIONS_ONLY=""
 # Cosign 2.6.3+ has no legacy-only mode, so there is no fallback, only an explanation.
 run_case "v2.6.5 auto does not fall back to legacy" fail v2.6.5 auto "$ATTESTATION_BUNDLE" "$LEGACY" "Cosign 2.6.3 and later check only Sigstore bundles"
 run_case "v2.6.5 legacy explains the bundle-only check" fail v2.6.5 legacy "$ATTESTATION_BUNDLE" "" "Cosign 2.6.3 and later check only Sigstore bundles"

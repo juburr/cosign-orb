@@ -104,7 +104,7 @@ First, confirm OIDC tokens are available in your environment:
 version: 2.1
 
 orbs:
-  cosign: juburr/cosign-orb@1.1.1
+  cosign: juburr/cosign-orb@1.1.2
 
 jobs:
   check-oidc:
@@ -480,7 +480,7 @@ When signing and verifying within the same CircleCI organization, everything is 
 version: 2.1
 
 orbs:
-  cosign: juburr/cosign-orb@1.1.1
+  cosign: juburr/cosign-orb@1.1.2
 
 jobs:
   build-and-sign:
@@ -542,7 +542,7 @@ For cross-project verification, stricter identity matching, or running outside C
 version: 2.1
 
 orbs:
-  cosign: juburr/cosign-orb@1.1.1
+  cosign: juburr/cosign-orb@1.1.2
 
 jobs:
   build-and-sign:
@@ -560,7 +560,7 @@ jobs:
             docker push myregistry.com/myimage:${CIRCLE_SHA1}
 
       - cosign/install:
-          version: "3.1.3"
+          version: "3.1.6"
       - cosign/sign:
           image: "myregistry.com/myimage:${CIRCLE_SHA1}"
           keyless: true
@@ -574,7 +574,7 @@ jobs:
       PIPELINE_DEFINITION_ID: "46322274-27e9-570a-832a-d0be5c3987b9"
     steps:
       - cosign/install:
-          version: "3.1.3"
+          version: "3.1.6"
       - run:
           name: Verify with exact identity
           command: |
@@ -588,7 +588,7 @@ jobs:
       - image: cimg/base:current
     steps:
       - cosign/install:
-          version: "3.1.3"
+          version: "3.1.6"
       - cosign/verify:
           image: "myregistry.com/myimage:${CIRCLE_SHA1}"
           keyless: true
@@ -632,14 +632,14 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       # ... build and push ghcr.io/my-org/myimage:${{ github.sha }}
-      - uses: juburr/cosign-orb/actions/install@v1.1.1
-      - uses: juburr/cosign-orb/actions/check_oidc@v1.1.1
-      - uses: juburr/cosign-orb/actions/sign@v1.1.1
+      - uses: juburr/cosign-orb/actions/install@v1.1.2
+      - uses: juburr/cosign-orb/actions/check_oidc@v1.1.2
+      - uses: juburr/cosign-orb/actions/sign@v1.1.2
         with:
           image: ghcr.io/my-org/myimage:${{ github.sha }}
           keyless: true
       # Only this workflow file, at this ref.
-      - uses: juburr/cosign-orb/actions/verify@v1.1.1
+      - uses: juburr/cosign-orb/actions/verify@v1.1.2
         with:
           image: ghcr.io/my-org/myimage:${{ github.sha }}
           keyless: true

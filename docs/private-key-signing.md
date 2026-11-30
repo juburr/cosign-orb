@@ -83,7 +83,7 @@ cat cosign.pub | base64 -w 0 > cosign.pub.b64
 version: 2.1
 
 orbs:
-  cosign: juburr/cosign-orb@1.1.1
+  cosign: juburr/cosign-orb@1.1.2
 
 jobs:
   build-and-sign:
@@ -102,7 +102,7 @@ jobs:
 
       # Install Cosign and sign the image
       - cosign/install:
-          version: "3.1.3"
+          version: "3.1.6"
       - cosign/sign:
           image: "myregistry.com/myimage:${CIRCLE_SHA1}"
 

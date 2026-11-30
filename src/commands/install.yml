@@ -30,9 +30,9 @@ parameters:
       verification and is not recommended.
   version:
     type: string
-    default: "3.1.3"
+    default: "3.1.6"
     description: >
-      Version of Cosign to install, such as 3.1.3. A leading "v" is
+      Version of Cosign to install, such as 3.1.6. A leading "v" is
       ignored, and environment variables are expanded.
 steps:
   - when:

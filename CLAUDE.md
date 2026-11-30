@@ -24,7 +24,7 @@ Developers on this project make a best effort to install all three major version
 
 | Binary | Version | Purpose |
 |--------|---------|---------|
-| `cosign` | v3.1.3 | Latest major version (default) |
+| `cosign` | v3.1.6 | Latest major version (default) |
 | `cosign2` | v2.6.5 | Legacy v2 testing |
 | `cosign1` | v1.13.6 | Legacy v1 testing |
 
@@ -79,7 +79,9 @@ Shared shell helpers live in `src/scripts/lib/`. Commands pass them to the step 
 
 `test/ci_lib_test.sh` covers them with stand-ins for curl and the CircleCI CLI. Tests that run a script directly clear `GITHUB_ACTIONS` where the outcome depends on it, so they pass on GitHub's runners too.
 
-Cosign 3.1 deprecates several flags the orb still passes (`--private-infrastructure`, `--tlog-upload`, `--fulcio-url`, `--rekor-url`, `--oidc-issuer`, `--new-bundle-format`, and the legacy blob `--output-signature` / `--output-certificate` / `--signature` flags). They remain registered and behave the same through 3.1.3. Removal is planned for v4, which will need a separate migration to `--bundle`, `--signing-config`, and `--insecure-ignore-tlog`.
+Cosign 3.1 deprecates several flags the orb still passes (`--private-infrastructure`, `--tlog-upload`, `--fulcio-url`, `--rekor-url`, `--oidc-issuer`, `--new-bundle-format`, and the legacy blob `--output-signature` / `--output-certificate` / `--signature` flags), and 3.1.6 deprecates `--use-signing-config` too. They remain registered and behave the same through 3.1.6; cobra only prints a deprecation notice on stderr. Removal is planned for v4, which will need a separate migration to `--bundle`, `--signing-config`, and `--insecure-ignore-tlog`.
+
+Cosign 3.1.6 and later `verify` keep only bundles with the `https://sigstore.dev/cosign/sign/v1` predicate type and fail with "no matching signatures exist" when none is left, where 3.1.5 and earlier printed attestation bundles and passed. `verify_image_signature` in `verify.sh` takes either as the cue for its legacy-only retry under `bundle_format: auto`; `test/verify_test.sh` covers both.
 
 ### GitHub Actions (`actions/`)
 

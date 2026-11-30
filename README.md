@@ -124,7 +124,7 @@ Copy this into `.circleci/config.yml`:
 version: 2.1
 
 orbs:
-  cosign: juburr/cosign-orb@1.1.1
+  cosign: juburr/cosign-orb@1.1.2
 
 jobs:
   build-and-sign-keyless:
@@ -184,12 +184,12 @@ jobs:
           printf '%s' "${REGISTRY_TOKEN}" | docker login ghcr.io -u "${GITHUB_ACTOR}" --password-stdin
           docker build -t "${IMAGE}" .
           docker push "${IMAGE}"
-      - uses: juburr/cosign-orb/actions/install@v1.1.1
-      - uses: juburr/cosign-orb/actions/sign@v1.1.1
+      - uses: juburr/cosign-orb/actions/install@v1.1.2
+      - uses: juburr/cosign-orb/actions/sign@v1.1.2
         with:
           image: ${{ env.IMAGE }}
           keyless: true
-      - uses: juburr/cosign-orb/actions/verify@v1.1.1
+      - uses: juburr/cosign-orb/actions/verify@v1.1.2
         with:
           image: ${{ env.IMAGE }}
           keyless: true
@@ -222,7 +222,7 @@ Sign images using a private key stored in a CircleCI context. See [Key Managemen
 version: 2.1
 
 orbs:
-  cosign: juburr/cosign-orb@1.1.1
+  cosign: juburr/cosign-orb@1.1.2
 
 jobs:
   build-and-sign:
@@ -237,7 +237,7 @@ jobs:
             docker build -t myregistry.com/myimage:${CIRCLE_SHA1} .
             docker push myregistry.com/myimage:${CIRCLE_SHA1}
       - cosign/install:
-          version: "3.1.3"
+          version: "3.1.6"
       - cosign/sign:
           image: "myregistry.com/myimage:${CIRCLE_SHA1}"
           # Requires COSIGN_PRIVATE_KEY and COSIGN_PASSWORD in your context
@@ -324,7 +324,7 @@ steps:
 
 | `bundle_format` | What `sign` and `attest` write for subject `sha256:<hex>` |
 | --- | --- |
-| `auto` (default) | Whatever the installed Cosign writes by default: `legacy` for Cosign 1 and 2, `bundle` for Cosign 3 (including the orb's default, 3.1.3). |
+| `auto` (default) | Whatever the installed Cosign writes by default: `legacy` for Cosign 1 and 2, `bundle` for Cosign 3 (including the orb's default, 3.1.6). |
 | `bundle` | One Sigstore bundle (`application/vnd.dev.sigstore.bundle.v0.3+json`) per signature or attestation, in an OCI 1.1 manifest whose `subject` is the digest. The manifest annotation `dev.sigstore.bundle.predicateType` is `https://sigstore.dev/cosign/sign/v1` for signatures, or the attestation's predicate type. Registries with the OCI referrers API index these natively. Other registries get an image index under the tag `sha256-<hex>` that lists them. Every run adds a new manifest. |
 | `legacy` | The tag `sha256-<hex>.sig` for signatures and `sha256-<hex>.att` for attestations. Each is one image with one layer per signature or attestation, and every run adds a layer. |
 
@@ -504,7 +504,7 @@ Install Cosign and use it with custom commands:
 version: 2.1
 
 orbs:
-  cosign: juburr/cosign-orb@1.1.1
+  cosign: juburr/cosign-orb@1.1.2
 
 jobs:
   example:
@@ -513,7 +513,7 @@ jobs:
     steps:
       - checkout
       - cosign/install:
-          version: "3.1.3"
+          version: "3.1.6"
           verify_checksums: strict
       - run:
           name: Use Cosign
@@ -556,13 +556,13 @@ cosign generate-key-pair
 Add the same three values as repository or environment secrets, and set them in the `env` of the steps that use them:
 
 ```yaml
-- uses: juburr/cosign-orb/actions/sign@v1.1.1
+- uses: juburr/cosign-orb/actions/sign@v1.1.2
   env:
     COSIGN_PRIVATE_KEY: ${{ secrets.COSIGN_PRIVATE_KEY }}
     COSIGN_PASSWORD: ${{ secrets.COSIGN_PASSWORD }}
   with:
     image: ghcr.io/my-org/myimage:${{ github.sha }}
-- uses: juburr/cosign-orb/actions/verify@v1.1.1
+- uses: juburr/cosign-orb/actions/verify@v1.1.2
   env:
     COSIGN_PUBLIC_KEY: ${{ secrets.COSIGN_PUBLIC_KEY }}
   with:
@@ -608,7 +608,7 @@ Installs Cosign for Linux on amd64 or arm64, matching the executor's CPU. In the
 
 | Parameter | Default | Description |
 | --- | --- | --- |
-| `version` | `3.1.3` | Cosign release to install; a leading `v` is ignored. Values that aren't a release version, such as `latest`, are rejected. |
+| `version` | `3.1.6` | Cosign release to install; a leading `v` is ignored. Values that aren't a release version, such as `latest`, are rejected. |
 | `install_path` | *(empty)* | Absolute path of the directory to install into, writable without root. Empty means `$HOME/bin`. Created if needed, and added to `PATH` for later steps when it isn't already on it. A leading `~/` is expanded. |
 | `verify_checksums` | `strict` | `strict`, `known_versions` or `false`. See [Checksum Verification](#-checksum-verification). |
 | `caching` | `true` | Cache the downloaded release between jobs, keyed by version, CPU architecture and home directory. Only verified releases are cached, and a cached release is verified again before it is installed. |
@@ -731,19 +731,19 @@ Each of the orb's commands has a GitHub Action of the same name. The actions run
 
 | Action | Orb command |
 | --- | --- |
-| `juburr/cosign-orb/actions/install@v1.1.1` | [`cosign/install`](#cosigninstall) |
-| `juburr/cosign-orb/actions/check_oidc@v1.1.1` | [`cosign/check_oidc`](#cosigncheck_oidc) |
-| `juburr/cosign-orb/actions/sign@v1.1.1` | [`cosign/sign`](#cosignsign) |
-| `juburr/cosign-orb/actions/verify@v1.1.1` | [`cosign/verify`](#cosignverify) |
-| `juburr/cosign-orb/actions/attest@v1.1.1` | [`cosign/attest`](#cosignattest) |
-| `juburr/cosign-orb/actions/verify_attestation@v1.1.1` | [`cosign/verify_attestation`](#cosignverify_attestation) |
-| `juburr/cosign-orb/actions/sign_blob@v1.1.1` | [`cosign/sign_blob`](#cosignsign_blob) |
-| `juburr/cosign-orb/actions/verify_blob@v1.1.1` | [`cosign/verify_blob`](#cosignverify_blob) |
-| `juburr/cosign-orb/actions/generate_key_pair@v1.1.1` | [`cosign/generate_key_pair`](#cosigngenerate_key_pair) |
+| `juburr/cosign-orb/actions/install@v1.1.2` | [`cosign/install`](#cosigninstall) |
+| `juburr/cosign-orb/actions/check_oidc@v1.1.2` | [`cosign/check_oidc`](#cosigncheck_oidc) |
+| `juburr/cosign-orb/actions/sign@v1.1.2` | [`cosign/sign`](#cosignsign) |
+| `juburr/cosign-orb/actions/verify@v1.1.2` | [`cosign/verify`](#cosignverify) |
+| `juburr/cosign-orb/actions/attest@v1.1.2` | [`cosign/attest`](#cosignattest) |
+| `juburr/cosign-orb/actions/verify_attestation@v1.1.2` | [`cosign/verify_attestation`](#cosignverify_attestation) |
+| `juburr/cosign-orb/actions/sign_blob@v1.1.2` | [`cosign/sign_blob`](#cosignsign_blob) |
+| `juburr/cosign-orb/actions/verify_blob@v1.1.2` | [`cosign/verify_blob`](#cosignverify_blob) |
+| `juburr/cosign-orb/actions/generate_key_pair@v1.1.2` | [`cosign/generate_key_pair`](#cosigngenerate_key_pair) |
 
 How they differ from the orb's commands:
 
-- **Versions.** An action is referenced by the repository's release tag, such as `v1.1.1`, the same tag the orb is published from. There is no moving major tag yet. For the strongest pinning, use the tag's commit SHA: `juburr/cosign-orb/actions/sign@<sha> # v1.1.0`.
+- **Versions.** An action is referenced by the repository's release tag, such as `v1.1.2`, the same tag the orb is published from. There is no moving major tag yet. For the strongest pinning, use the tag's commit SHA: `juburr/cosign-orb/actions/sign@<sha> # v1.1.0`.
 - **Inputs are strings.** Write booleans quoted or not (`keyless: true` reaches the script as `true`); the scripts check every boolean themselves.
 - **Keys and passwords.** `private_key`, `password` and `public_key` name environment variables, as in the orb. Set them in the `env` of the step that uses the action, from secrets, as in [Storing Keys in GitHub Actions](#storing-keys-in-github-actions), or let `generate_key_pair` set them for later steps.
 - **Keyless signing.** The job needs `permissions: id-token: write`. The certificate's issuer is `https://token.actions.githubusercontent.com` (`<server>/_services/token` on GitHub Enterprise Server), and its identity is the workflow file at the ref it ran from, such as `https://github.com/my-org/myrepo/.github/workflows/release.yml@refs/heads/main`. A job in a reusable workflow signs as that workflow's file, which can be in another repository. Pull requests from forks get no token, so sign on pushes or tags.
@@ -815,7 +815,7 @@ The download cache is keyed by Cosign version, executor architecture and home di
 
 `install` needs bash 4 or newer, `curl` or `wget`, `awk`, and the standard coreutils, including `mktemp` and, when it verifies, `sha512sum`. The signing and verification commands need `jq`, and on CircleCI the CircleCI CLI (`circleci`), which they use to expand environment variables in parameters and, for keyless signing, to request the OIDC token. On GitHub Actions, keyless signing requests the token from the job's token service with `curl`. `check_oidc` needs `jq` too. `sign` and `attest` also need `crane` or `docker` to read the image digest, and `generate_key_pair` uses `openssl` when it generates a password. The orb's CI runs every command on CircleCI's `cimg/base` image, with `setup_remote_docker` for the image commands. Keyless signing needs CircleCI Cloud or CircleCI Server 4.x+ with OIDC enabled, or a GitHub Actions job with `id-token: write`.
 
-Every release of the orb is tested on amd64 by signing and verifying with Cosign 1.13.6, 2.5.3, 2.6.5 and 3.1.3, plus an install of 3.0.3. On arm64, CI installs Cosign 3.1.3 and 2.6.5 and signs and verifies a file with 3.1.3. The GitHub Actions are tested the same way on GitHub-hosted `ubuntu-24.04` and `ubuntu-24.04-arm` runners (see [GitHub Actions](#-github-actions)).
+Every release of the orb is tested on amd64 by signing and verifying with Cosign 1.13.6, 2.5.3, 2.6.5 and 3.1.6, plus an install of 3.0.3. On arm64, CI installs Cosign 3.1.6 and 2.6.5 and signs and verifies a file with 3.1.6. The GitHub Actions are tested the same way on GitHub-hosted `ubuntu-24.04` and `ubuntu-24.04-arm` runners (see [GitHub Actions](#-github-actions)).
 
 ## 🔐 Checksum Verification
 
@@ -827,7 +827,7 @@ The `install` command checks the downloaded Cosign binary against a SHA-512 look
 | `known_versions` | ✅ Verified; install fails on mismatch | ⚠️ Installed **unverified**, with a warning |
 | `false` | ⚠️ Not verified | ⚠️ Installed **unverified** |
 
-The table covers Cosign 1.0.0 through 3.1.3 on amd64 and 1.9.0 through 3.1.3 on arm64, including the default `version`. `src/scripts/install_hash.sh` prints an entry only after the binary's keyless Sigstore signature verifies against the Cosign release identity; for an older release that publishes no signature, a maintainer supplies the checksum with `-c` (see [Contributing](#-contributing)). If you pin a Cosign release newer than this orb, `strict` fails until the orb is upgraded. Upgrade the orb (or open a PR adding the checksum, generated with `src/scripts/install_hash.sh`) rather than opting out. `known_versions` and `false` remain available for cases where you accept running an unverified binary.
+The table covers Cosign 1.0.0 through 3.1.6 on amd64 and 1.9.0 through 3.1.6 on arm64, including the default `version`. `src/scripts/install_hash.sh` prints an entry only after the binary's keyless Sigstore signature verifies against the Cosign release identity; for an older release that publishes no signature, a maintainer supplies the checksum with `-c` (see [Contributing](#-contributing)). If you pin a Cosign release newer than this orb, `strict` fails until the orb is upgraded. Upgrade the orb (or open a PR adding the checksum, generated with `src/scripts/install_hash.sh`) rather than opting out. `known_versions` and `false` remain available for cases where you accept running an unverified binary.
 
 > [!WARNING]
 > **Changed in v1.0.0:** the default was previously `known_versions`, which installed unlisted versions without verification. Pipelines that pin a Cosign version newer than the orb's table now fail until they upgrade the orb or set `verify_checksums: known_versions` explicitly.
