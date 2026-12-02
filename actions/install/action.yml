@@ -28,8 +28,8 @@ inputs:
     default: strict
   version:
     description: >
-      Version of Cosign to install, such as 3.1.3. A leading "v" is ignored.
-    default: "3.1.3"
+      Version of Cosign to install, such as 3.1.6. A leading "v" is ignored.
+    default: "3.1.6"
 
 runs:
   using: composite

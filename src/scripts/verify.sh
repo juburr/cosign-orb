@@ -34,6 +34,9 @@ fi
 # redirect the write. Start empty so the cleanup trap never removes a KEY_DIR
 # inherited from the job environment.
 KEY_DIR=""
+# Cosign's errors from the first verification, which say whether a legacy
+# signature may still be checked.
+VERIFY_ERR_FILE=""
 
 # Cleanup makes a best effort to destroy all secrets.
 cleanup_secrets() {
@@ -43,6 +46,9 @@ cleanup_secrets() {
             shred -vzuf -n 10 "${KEY_DIR}/cosign.pub" 2> /dev/null || true
         fi
         rm -rf "${KEY_DIR}"
+    fi
+    if [[ -n "${VERIFY_ERR_FILE:-}" ]]; then
+        rm -f "${VERIFY_ERR_FILE}"
     fi
     unset PARAM_PUBLIC_KEY
     unset COSIGN_PUBLIC_KEY
@@ -75,12 +81,24 @@ require_image_signature() {
 # arguments) and requires an image signature. When an image has any Sigstore
 # bundle, Cosign 3 checks only bundles, and Cosign 2.6.3 and later can't be
 # limited to legacy signatures at all. So with bundle_format auto, Cosign 3
-# checks the legacy signatures when no bundle is an image signature.
+# checks the legacy signatures when no bundle is an image signature: Cosign
+# 3.1.5 and earlier verify attestation bundles and print them, and 3.1.6 and
+# later fail with "no matching signatures exist".
 verify_image_signature() {
-    local output status=0
+    local output status=0 cosign_status=0
 
-    output=$("$@" ${BUNDLE_FORMAT_FLAGS[@]+"${BUNDLE_FORMAT_FLAGS[@]}"} "${IMAGE}") || return 1
-    require_image_signature "${output}" || status=$?
+    output=$("$@" ${BUNDLE_FORMAT_FLAGS[@]+"${BUNDLE_FORMAT_FLAGS[@]}"} "${IMAGE}" 2> "${VERIFY_ERR_FILE}") || cosign_status=$?
+    cat "${VERIFY_ERR_FILE}" >&2
+    if [[ "${cosign_status}" -ne 0 ]]; then
+        if [[ "${COSIGN_MAJOR_VERSION}" != "3" || "${BUNDLE_FORMAT}" != "auto" ]] \
+            || ! grep -q 'no matching signatures' "${VERIFY_ERR_FILE}"; then
+            return 1
+        fi
+        echo "No Sigstore bundle verified as an image signature."
+        status=1
+    else
+        require_image_signature "${output}" || status=$?
+    fi
     if [[ "${status}" -eq 1 && "${COSIGN_MAJOR_VERSION}" == "3" && "${BUNDLE_FORMAT}" == "auto" ]]; then
         echo "Checking legacy signatures only (--new-bundle-format=false)..."
         output=$("$@" --new-bundle-format=false "${IMAGE}") || return 1
@@ -97,6 +115,11 @@ verify_image_signature() {
     echo "ERROR: No image signature verified." >&2
     return 1
 }
+
+if ! VERIFY_ERR_FILE=$(mktemp); then
+    echo "ERROR: Could not create a temporary file for Cosign's errors." >&2
+    exit 1
+fi
 
 # Verify Cosign version is supported
 # A failure here leaves the version empty, which the check below reports.

@@ -35,12 +35,12 @@ jobs:
           name: Verify Cosign installed
           command: command -v cosign
       - run:
-          name: Verify Cosign version is v3.1.3
+          name: Verify Cosign version is v3.1.6
           command: |
             VERSION=$(cosign version --json 2>&1 | jq -r '.gitVersion')
             echo "Installed version: ${VERSION}"
-            if [[ "${VERSION}" != "v3.1.3" ]]; then
-              echo "ERROR: Expected v3.1.3, got ${VERSION}"
+            if [[ "${VERSION}" != "v3.1.6" ]]; then
+              echo "ERROR: Expected v3.1.6, got ${VERSION}"
               exit 1
             fi
 
@@ -101,7 +101,7 @@ jobs:
     steps:
       - checkout
       - cosign-orb/install:
-          version: "3.1.3"
+          version: "3.1.6"
           verify_checksums: strict
       - run:
           name: Verify install succeeded with strict checksums
@@ -124,7 +124,7 @@ jobs:
             echo "uname -m: $(uname -m)"
       - cosign-orb/install
       - run:
-          name: Verify the arm64 build of Cosign v3.1.3 was installed
+          name: Verify the arm64 build of Cosign v3.1.6 was installed
           command: |
             if [[ "$(uname -m)" != "aarch64" ]]; then
               echo "ERROR: expected an aarch64 machine, got $(uname -m)"
@@ -134,8 +134,8 @@ jobs:
             file "$(command -v cosign)" | grep -q "ARM aarch64"
             VERSION=$(cosign version --json 2>&1 | jq -r '.gitVersion')
             echo "Installed version: ${VERSION}"
-            if [[ "${VERSION}" != "v3.1.3" ]]; then
-              echo "ERROR: Expected v3.1.3, got ${VERSION}"
+            if [[ "${VERSION}" != "v3.1.6" ]]; then
+              echo "ERROR: Expected v3.1.6, got ${VERSION}"
               exit 1
             fi
       - cosign-orb/generate_key_pair
@@ -177,7 +177,7 @@ jobs:
       - setup_remote_docker:
           docker_layer_caching: true
       - cosign-orb/install:
-          version: "3.1.3"
+          version: "3.1.6"
       - cosign-orb/generate_key_pair:
           password_env_var: KEY_PAIR_PASSWORD
       - run:
@@ -643,7 +643,7 @@ jobs:
       - when:
           condition:
             or:
-              - equal: ["3.1.3", << parameters.version >>]
+              - equal: ["3.1.6", << parameters.version >>]
               - equal: [legacy, << parameters.bundle_format >>]
           steps:
             - run:
@@ -661,7 +661,7 @@ jobs:
     steps:
       - checkout
       - cosign-orb/install:
-          version: "3.1.3"
+          version: "3.1.6"
       - cosign-orb/generate_key_pair
       - run:
           name: Create test blob file
@@ -767,7 +767,7 @@ jobs:
       - setup_remote_docker:
           docker_layer_caching: true
       - cosign-orb/install:
-          version: "3.1.3"
+          version: "3.1.6"
       - cosign-orb/check_oidc
       - run:
           name: Generate unique image reference
@@ -957,7 +957,7 @@ jobs:
       - setup_remote_docker:
           docker_layer_caching: true
       - cosign-orb/install:
-          version: "3.1.3"
+          version: "3.1.6"
       - cosign-orb/check_oidc
       - run:
           name: Generate unique image reference
@@ -1086,7 +1086,7 @@ jobs:
     steps:
       - checkout
       - cosign-orb/install:
-          version: "3.1.3"
+          version: "3.1.6"
       - cosign-orb/check_oidc
       - run:
           name: Create test blob file
@@ -1380,7 +1380,7 @@ workflows:
           matrix:
             parameters:
               digest_tool: ["crane", "docker"]
-              version: ["3.1.3", "2.6.5", "1.13.6"]
+              version: ["3.1.6", "2.6.5", "1.13.6"]
           filters: *filters
 
       # Signature storage format tests - bundle_format pins the registry layout
@@ -1388,7 +1388,7 @@ workflows:
           name: integration-test-bundle-format-<< matrix.bundle_format >>-v<< matrix.version >>
           matrix:
             parameters:
-              version: ["3.1.3", "2.6.5"]
+              version: ["3.1.6", "2.6.5"]
               bundle_format: ["bundle", "legacy"]
           filters: *filters
 
